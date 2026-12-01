@@ -1,0 +1,16 @@
+{
+  "slug": "q-agent",
+  "name": "Q版特工",
+  "author": "梁科慶",
+  "publisher": "突破出版社",
+  "seriesSearch": "https://3ook.com/library?q=Q版特工",
+  "campaign": "qagent-2026",
+  "libraryOpenUntil": "2026-12-31",
+  "stickersUrl": "https://3ook.com/stickers/q-agent",
+  "stickerPreviews": [
+    "s06.webp",
+    "s02.webp",
+    "s05.webp",
+    "s12.webp"
+  ]
+}
