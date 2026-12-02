@@ -66,19 +66,17 @@ function chrome(): string {
   </div></section>
   <main class="page" id="page"></main>
   <nav class="tabbar"><div class="tabbar__pill" id="tabs"></div></nav>
-  <dialog class="dialog" id="wa-help" aria-labelledby="wa-help-title"><div class="dialog__body">
-    <form class="dialog__head" method="dialog">
-      <h2 class="dialog__title" id="wa-help-title">如何加入 WhatsApp 貼紙</h2>
-      <button class="btn btn--plain btn--icon" aria-label="關閉">${svg(IC.close)}</button>
-    </form>
+  ${helpDialog('wa-help', '如何加入 WhatsApp 貼紙', `
     <ol class="qa-steps t-sm">
       <li>按「加入 WhatsApp」，會打開 3ook.com App</li>
-      <li>未安裝 App 的話，會先前往 App Store／Google Play；安裝後返回此頁再按一次</li>
+      <li>未安裝 App 的話，會先前往 <a href="${utm('https://3ook.com/app')}" target="_blank" rel="noopener">App Store／Google Play</a>；安裝後返回此頁再按一次</li>
       <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
     </ol>
     <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
-    ${waButton}
-  </div></dialog>`;
+    ${waButton}`)}
+  ${helpDialog('signal-help', '如何加入 Signal 貼紙', `
+    <p class="qa-steps t-sm" style="padding:0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
+    ${signalButton}`)}`;
 }
 
 // WhatsApp only takes animated packs from an app, so the button hands the pack to the 3ook.com app:
@@ -86,23 +84,36 @@ function chrome(): string {
 // Desktop readers get a QR code to scan with their phone.
 const wa = utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`);
 const waButton = `<a class="btn btn--block" href="${wa}">${svg(IC.sticker)}加入 WhatsApp</a>`;
+const { signalPack } = title.sticker;
+const signalButton = signalPack
+  ? `<a class="btn btn--block" href="${signalPack}">一按加入整套</a>`
+  : '<span class="btn btn--ghost btn--block btn--disabled">一按加入整套（準備中）</span>';
 const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa, { border: 2 }))}`;
+
+function helpDialog(id: string, heading: string, body: string): string {
+  return `
+  <dialog class="dialog" id="${id}" aria-labelledby="${id}-title"><div class="dialog__body">
+    <form class="dialog__head" method="dialog">
+      <h2 class="dialog__title" id="${id}-title">${heading}</h2>
+      <button class="btn btn--plain btn--icon" aria-label="關閉">${svg(IC.close)}</button>
+    </form>${body}
+  </div></dialog>`;
+}
+const helpButton = (id: string) => `<button class="btn btn--ghost btn--xs" type="button" data-open-help="${id}">使用說明</button>`;
 
 function stickersTab(): string {
   const st = stickers as Sticker[];
-  const { signalPack } = title.sticker;
   return `
     <section class="section">
       <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">阿Wing 貼紙</h2><span class="t-xs">${st.length} 張・免費・會動</span></div>
       <div class="qa-get-row">
         <div class="card qa-get">
-          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span><button class="btn btn--ghost btn--xs" type="button" data-open-wa-help>使用說明</button></div>
+          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton('wa-help')}</div>
           ${waButton}
         </div>
         <div class="card qa-get">
-          <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span></div>
-          ${signalPack ? `<a class="btn btn--block" href="${signalPack}">一按加入整套</a>` : '<span class="btn btn--ghost btn--block btn--disabled">一按加入整套（準備中）</span>'}
-          <p class="t-sm" style="margin:8px 0 0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
+          <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span>${helpButton('signal-help')}</div>
+          ${signalButton}
         </div>
       </div>
     </section>
@@ -195,12 +206,12 @@ new IntersectionObserver(([e]) => {
 }).observe(document.getElementById('cta')!);
 
 // The help button is re-rendered with the tab, so its click is caught here.
-const waHelp = document.getElementById('wa-help') as HTMLDialogElement;
 document.addEventListener('click', (e) => {
   const target = e.target as Element;
-  if (target.closest('[data-open-wa-help]')) waHelp.showModal();
-  // The dialog has no padding of its own, so a click on it alone is a click on the backdrop.
-  else if (target === waHelp) waHelp.close();
+  const opener = target.closest<HTMLElement>('[data-open-help]');
+  if (opener) (document.getElementById(opener.dataset.openHelp!) as HTMLDialogElement).showModal();
+  // A dialog has no padding of its own, so a click on it alone is a click on the backdrop.
+  else if (target instanceof HTMLDialogElement) target.close();
 });
 
 window.addEventListener('hashchange', renderTab);
