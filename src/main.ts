@@ -4,10 +4,11 @@ import './titles/q-agent/theme.css';
 import title from './titles/q-agent/title.json';
 import booksTsv from './titles/q-agent/books.tsv?raw';
 import stickers from '../public/titles/q-agent/stickers/stickers.json';
+import { renderSVG } from 'uqr';
 import { IC, svg, shelfSvg } from './icons';
 
 type Sticker = { file: string; name: string; emoji: string };
-type Tab = 'intro' | 'books';
+type Tab = 'stickers' | 'intro' | 'books';
 
 const root = import.meta.env.BASE_URL;
 const base = `${root}titles/${title.slug}`;
@@ -30,10 +31,10 @@ const [mm, dd] = [off.getUTCMonth() + 1, off.getUTCDate()];
 const deadline = `${mm} 月 ${dd} 日凌晨下架`;
 const brand = `<img class="qa-3ook" src="${root}brand/3ook.svg" alt="3ook.com" />`;
 const ctaHref = libraryOpen ? utm('https://3ook.com/plus') : utm(title.seriesSearch);
-const stickersHref = utm(title.stickersUrl);
 const bookHref = (id: string) => utm(`https://3ook.com/library/${id}`);
 
 const tabs: [Tab, string, string | null, string | null][] = [
+  ['stickers', '貼紙', IC.stickerO, IC.sticker],
   ['intro', '介紹', IC.introO, IC.intro],
   ['books', '書目', null, null],
 ];
@@ -67,18 +68,43 @@ function chrome(): string {
   <nav class="tabbar"><div class="tabbar__pill" id="tabs"></div></nav>`;
 }
 
-// Sticker previews and the WhatsApp / Signal install buttons live on 3ook.com.
-function stickerCard(): string {
-  const previews = (stickers as Sticker[])
-    .filter(s => title.stickerPreviews.includes(s.file))
-    .map(s => `<img src="${base}/stickers/${s.file}" alt="${s.name}" loading="lazy" />`)
-    .join('');
+// WhatsApp only takes animated packs from an app, so the button hands the pack to the 3ook.com app:
+// the link opens the app (or its store page when missing), and the app adds the pack without any sticker UI.
+// Desktop readers get a QR code to scan with their phone.
+const wa = utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`);
+const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa, { border: 2 }))}`;
+
+function stickersTab(): string {
+  const st = stickers as Sticker[];
+  const { signalPack } = title.sticker;
   return `
     <section class="section">
-      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">阿Wing 貼紙</h2><span class="t-xs">免費・會動</span></div>
-      <div class="card qa-promo">
-        <div class="qa-promo__previews">${previews}</div>
-        <a class="btn btn--block" href="${stickersHref}">${brand}到 3ook.com 拿貼紙${svg(IC.arrow)}</a>
+      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">阿Wing 貼紙</h2><span class="t-xs">${st.length} 張・免費・會動</span></div>
+      <div class="qa-get-row">
+        <div class="card qa-get">
+          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span></div>
+          <a class="btn btn--block" href="${wa}">${svg(IC.sticker)}加入 WhatsApp</a>
+          <ol class="qa-steps t-sm">
+            <li>按上面的掣，會打開 3ook.com App</li>
+            <li>未安裝 App 的話，會先前往 App Store／Google Play；安裝後返回此頁再按一次</li>
+            <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
+          </ol>
+          <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
+        </div>
+        <div class="card qa-get">
+          <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span></div>
+          ${signalPack ? `<a class="btn btn--block" href="${signalPack}">一按加入整套</a>` : '<span class="btn btn--ghost btn--block btn--disabled">一按加入整套（準備中）</span>'}
+          <p class="t-sm" style="margin:8px 0 0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" style="padding-top:16px">
+      <div class="qa-grid" style="gap:10px">
+        ${st.map(s => `
+        <figure class="card qa-sticker" style="margin:0">
+          <div class="qa-sticker__img"><img src="${base}/stickers/${s.file}" alt="${s.name}" loading="lazy" /></div>
+          <figcaption class="qa-sticker__name">${s.name}</figcaption>
+        </figure>`).join('')}
       </div>
     </section>`;
 }
@@ -100,7 +126,6 @@ function introTab(): string {
         <div class="qa-stat"><b>20+</b><span>年任務</span></div>
       </div>
     </section>
-    ${stickerCard()}
     <section class="section">
       <h2 class="t-h2 qa-h" style="margin:0 0 8px">阿Wing 是誰？</h2>
       <p class="t-body">《Q版特工》第 1 集在 1998 年出版。梁科慶說，最初的靈感部分來自 007。第一個任務，阿Wing 扮成送外賣的夥計，把一塊化石放進印着「鴻記茶餐廳」的膠袋，站在海底隧道口等巴士。</p>
@@ -139,15 +164,14 @@ function booksTab(): string {
 
 function currentTab(): Tab {
   const t = location.hash.slice(1) as Tab;
-  return tabs.some(([k]) => k === t) ? t : 'intro';
+  return tabs.some(([k]) => k === t) ? t : 'stickers';
 }
 
 function renderTab() {
   const tab = currentTab();
   document.getElementById('tabs')!.innerHTML = tabs.map(([k, label, o, f]) =>
-    `<a class="tabbar__item" href="#${k}" ${k === tab ? 'aria-current="page"' : ''}>${o ? svg(k === tab ? f! : o) : shelfSvg}${label}</a>`).join('')
-    + `<a class="tabbar__item" href="${stickersHref}">${svg(IC.stickerO)}貼紙</a>`;
-  document.getElementById('page')!.innerHTML = tab === 'intro' ? introTab() : booksTab();
+    `<a class="tabbar__item" href="#${k}" ${k === tab ? 'aria-current="page"' : ''}>${o ? svg(k === tab ? f! : o) : shelfSvg}${label}</a>`).join('');
+  document.getElementById('page')!.innerHTML = tab === 'stickers' ? stickersTab() : tab === 'intro' ? introTab() : booksTab();
   window.scrollTo(0, 0);
 }
 

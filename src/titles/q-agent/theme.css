@@ -128,10 +128,26 @@
 .qa-endcta { margin-top: 32px; padding: 20px 16px; text-align: center; border-radius: var(--radius-card); background: var(--theme-accent-soft); }
 .qa-endcta p { margin: 0 0 12px; font-size: 15px; line-height: 24px; font-weight: 600; color: var(--ui-text-highlighted); }
 
-/* 貼紙卡：連去 3ook.com 貼紙頁 */
-.qa-promo { padding: 14px; }
-.qa-promo__previews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-.qa-promo__previews img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+/* 貼紙卡：白卡＋淡黃網點底，貼紙浮起 */
+.qa-sticker { padding: 8px 8px 10px; text-align: center; }
+.qa-sticker__img {
+  aspect-ratio: 1; width: 100%; border-radius: 8px; padding: 4px;
+  background: radial-gradient(rgb(233 196 106 / .35) 1px, transparent 1.4px) 0 0 / 6px 6px, var(--theme-accent-soft);
+}
+.qa-sticker__img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .18)); }
+.qa-sticker__name { margin: 6px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ui-text-highlighted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* WhatsApp、Signal 加入貼紙卡 */
+.qa-get { padding: 14px; margin-top: 10px; }
+.qa-get__head { margin-bottom: 10px; }
+.qa-get__badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; }
+.qa-get__badge.wa { background: #25d366; color: #0b3d1f; }
+.qa-get__badge.signal { background: #3a76f0; }
+.qa-get .btn svg { width: 20px; height: 20px; fill: currentColor; margin-right: 6px; }
+.qa-steps { margin: 10px 0 0; padding-left: 1.2em; line-height: 1.7; color: var(--ui-text); }
+.qa-qr { display: none; align-items: center; gap: 12px; margin-top: 12px; }
+.qa-qr__code { width: 120px; flex: none; display: block; }
+@media (hover: hover) and (pointer: fine) { .qa-qr { display: flex; } }
 
 /* banner 文案改版＋桌面版 */
 .qa-banner__inner { position: relative; }
@@ -163,9 +179,8 @@
   .qa-banner__logo { right: 0; bottom: -24px; width: 120px; }
   .qa-sticky { padding-inline: var(--side); }
   .page { max-width: var(--wrap); margin: 0 auto; }
-  .qa-promo { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 24px; }
-  .qa-promo__previews { grid-template-columns: repeat(4, 96px); margin: 0; }
-  .qa-promo .btn { width: auto; }
+  /* WhatsApp、Signal 兩張卡並排 */
+  .qa-get-row { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
   /* 貼紙、書封不隨螢幕無限放大 */
   .qa-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
   .qa-grid--2 { grid-template-columns: repeat(4, 1fr); }

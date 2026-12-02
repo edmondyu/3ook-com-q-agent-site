@@ -13,6 +13,7 @@
     "vite": "^8.3.6"
   },
   "dependencies": {
-    "posthog-js": "^1.456.5"
+    "posthog-js": "^1.456.5",
+    "uqr": "^0.1.3"
   }
 }
