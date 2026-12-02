@@ -65,13 +65,27 @@ function chrome(): string {
     <img class="qa-banner__logo" src="${base}/art/logo.webp" alt="${title.name}" />
   </div></section>
   <main class="page" id="page"></main>
-  <nav class="tabbar"><div class="tabbar__pill" id="tabs"></div></nav>`;
+  <nav class="tabbar"><div class="tabbar__pill" id="tabs"></div></nav>
+  <dialog class="dialog" id="wa-help" aria-labelledby="wa-help-title"><div class="dialog__body">
+    <form class="dialog__head" method="dialog">
+      <h2 class="dialog__title" id="wa-help-title">如何加入 WhatsApp 貼紙</h2>
+      <button class="btn btn--plain btn--icon" aria-label="關閉">${svg(IC.close)}</button>
+    </form>
+    <ol class="qa-steps t-sm">
+      <li>按「加入 WhatsApp」，會打開 3ook.com App</li>
+      <li>未安裝 App 的話，會先前往 App Store／Google Play；安裝後返回此頁再按一次</li>
+      <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
+    </ol>
+    <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
+    ${waButton}
+  </div></dialog>`;
 }
 
 // WhatsApp only takes animated packs from an app, so the button hands the pack to the 3ook.com app:
 // the link opens the app (or its store page when missing), and the app adds the pack without any sticker UI.
 // Desktop readers get a QR code to scan with their phone.
 const wa = utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`);
+const waButton = `<a class="btn btn--block" href="${wa}">${svg(IC.sticker)}加入 WhatsApp</a>`;
 const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa, { border: 2 }))}`;
 
 function stickersTab(): string {
@@ -82,14 +96,8 @@ function stickersTab(): string {
       <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">阿Wing 貼紙</h2><span class="t-xs">${st.length} 張・免費・會動</span></div>
       <div class="qa-get-row">
         <div class="card qa-get">
-          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span></div>
-          <a class="btn btn--block" href="${wa}">${svg(IC.sticker)}加入 WhatsApp</a>
-          <ol class="qa-steps t-sm">
-            <li>按上面的掣，會打開 3ook.com App</li>
-            <li>未安裝 App 的話，會先前往 App Store／Google Play；安裝後返回此頁再按一次</li>
-            <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
-          </ol>
-          <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
+          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span><button class="btn btn--ghost btn--xs" type="button" data-open-wa-help>使用說明</button></div>
+          ${waButton}
         </div>
         <div class="card qa-get">
           <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span></div>
@@ -185,6 +193,15 @@ new IntersectionObserver(([e]) => {
   sticky.classList.toggle('is-on', on);
   sticky.setAttribute('aria-hidden', String(!on));
 }).observe(document.getElementById('cta')!);
+
+// The help button is re-rendered with the tab, so its click is caught here.
+const waHelp = document.getElementById('wa-help') as HTMLDialogElement;
+document.addEventListener('click', (e) => {
+  const target = e.target as Element;
+  if (target.closest('[data-open-wa-help]')) waHelp.showModal();
+  // The dialog has no padding of its own, so a click on it alone is a click on the backdrop.
+  else if (target === waHelp) waHelp.close();
+});
 
 window.addEventListener('hashchange', renderTab);
 renderTab();

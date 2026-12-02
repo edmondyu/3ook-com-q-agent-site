@@ -8,7 +8,6 @@
   /* 3ook.com 品牌色 */
   --brand-black: #131313;      /* --color-theme-black，主按鈕底 */
   --brand-cyan: #50e3c2;       /* --color-theme-cyan，主按鈕字、Plus 標籤 */
-  --brand-green-deep: #28646e; /* 3ook.com 品牌深綠：sticky bar 底 */
   --brand-cyan-ink: #28646e;   /* Plus 會員價、Plus 標籤字 */
   --brand-cyan-tint: rgb(80 227 194 / .2);
 
@@ -80,6 +79,8 @@ button { font: inherit; }
 /* 次按鈕：白底灰框 */
 .btn--ghost { background: var(--ui-bg); color: var(--ui-text-highlighted); box-shadow: inset 0 0 0 1px var(--ui-border-accented); }
 .btn--icon { width: 28px; padding: 0; }
+/* 無框按鈕（modal 的關閉掣） */
+.btn--plain { background: transparent; color: var(--ui-text-muted); }
 .btn--disabled { opacity: .4; pointer-events: none; }
 
 /* 標籤（3ook.com「Plus 會員」） */
@@ -87,6 +88,13 @@ button { font: inherit; }
 
 /* ---------- 卡片 ---------- */
 .card { background: var(--ui-bg); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--ui-border); }
+
+/* ---------- Modal（原生 <dialog>） ---------- */
+.dialog { width: min(420px, calc(100% - 32px)); max-width: none; padding: 0; border: 0; border-radius: 16px; background: var(--ui-bg); color: inherit; box-shadow: 0 8px 24px rgb(0 0 0 / .2); }
+.dialog::backdrop { background: rgb(0 0 0 / .5); }
+.dialog__body { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog__title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--ui-text-highlighted); }
 
 /* ---------- 書封卡（3ook.com 書店格） ---------- */
 .book { display: flex; flex-direction: column; }

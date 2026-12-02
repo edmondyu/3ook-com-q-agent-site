@@ -5,7 +5,7 @@
    ============================================================ */
 
 .theme-q-agent {
-  --theme-ink: #131a33;        /* 主色：深夜藍（banner、sticky bar 底） */
+  --theme-ink: #131a33;        /* 主色：深夜藍（banner 底） */
   --theme-ink-2: #243060;      /* 深夜藍亮位（banner 漸變） */
   --theme-denim: #303c6c;      /* 牛仔藍（裝飾線、圈） */
   --theme-accent: #e9c46a;     /* 芥末黃：截止日、重點、小標記 */
@@ -79,15 +79,15 @@
   height: 56px; padding: 0 var(--gutter); padding-top: env(safe-area-inset-top);
   box-sizing: content-box;
   color: var(--theme-on-ink);
-  background: rgb(19 26 51 / .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: 0 1px 0 rgb(233 196 106 / .5), 0 6px 16px rgb(0 0 0 / .18);
+  /* 3ook.com 黑底，按鈕沿用深底的綠底黑字 */
+  background: var(--brand-black); box-shadow: 0 6px 16px rgb(0 0 0 / .18);
   transform: translateY(-110%); transition: transform .22s ease-out;
 }
 .qa-sticky.is-on { transform: none; }
 .qa-sticky__logo { width: 40px; flex: none; margin-left: -4px; }
 .qa-sticky__text { flex: 1; min-width: 0; }
 .qa-sticky__title { font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qa-sticky__date { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--theme-accent); }
+.qa-sticky__date { font-size: 12px; line-height: 16px; font-weight: 500; color: rgb(255 255 255 / .85); }
 @media (prefers-reduced-motion: reduce) { .qa-sticky { transition: none; } }
 
 /* ---------- 內容區的主題點綴 ---------- */
@@ -139,13 +139,12 @@
 
 /* WhatsApp、Signal 加入貼紙卡 */
 .qa-get { padding: 14px; margin-top: 10px; }
-.qa-get__head { margin-bottom: 10px; }
+.qa-get__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .qa-get__badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; }
 .qa-get__badge.wa { background: #25d366; color: #0b3d1f; }
 .qa-get__badge.signal { background: #3a76f0; }
-.qa-get .btn svg { width: 20px; height: 20px; fill: currentColor; margin-right: 6px; }
-.qa-steps { margin: 10px 0 0; padding-left: 1.2em; line-height: 1.7; color: var(--ui-text); }
-.qa-qr { display: none; align-items: center; gap: 12px; margin-top: 12px; }
+.qa-steps { margin: 0; padding-left: 1.2em; line-height: 1.7; color: var(--ui-text); }
+.qa-qr { display: none; align-items: center; gap: 12px; }
 .qa-qr__code { width: 120px; flex: none; display: block; }
 @media (hover: hover) and (pointer: fine) { .qa-qr { display: flex; } }
 
@@ -180,7 +179,7 @@
   .qa-sticky { padding-inline: var(--side); }
   .page { max-width: var(--wrap); margin: 0 auto; }
   /* WhatsApp、Signal 兩張卡並排 */
-  .qa-get-row { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+  .qa-get-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
   /* 貼紙、書封不隨螢幕無限放大 */
   .qa-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
   .qa-grid--2 { grid-template-columns: repeat(4, 1fr); }
@@ -201,9 +200,3 @@
   .qa-banner__logo { right: -16px; bottom: 0; width: 112px; }
 }
 
-
-/* sticky bar 改用 3ook.com 品牌深綠 */
-/* 深綠底上用 3ook 主按鈕（黑底綠字），比綠底黑字清楚；去掉芥末黃底線 */
-.qa-sticky { background: var(--brand-green-deep, #28646e); box-shadow: 0 6px 16px rgb(0 0 0 / .18); }
-.qa-sticky__date { color: rgb(255 255 255 / .85); font-weight: 500; }
-.qa-sticky .btn--on-dark { background: var(--brand-black); color: var(--brand-cyan); }
