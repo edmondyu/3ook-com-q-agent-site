@@ -1,3 +1,4 @@
+import './analytics';
 import './shell.css';
 import './titles/q-agent/theme.css';
 import title from './titles/q-agent/title.json';
