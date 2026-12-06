@@ -141,7 +141,7 @@ const castItems = (items: CastItem[]) => `<ul class="qa-more">${items.map(i =>
   `<li>${i.label ? `<b>${i.label}：</b>` : ''}${i.text}${i.sub.length ? `<ul>${i.sub.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
 const castMore = (name: string) => {
   const entry = castData.main.find(c => c.name === name);
-  return entry ? `<details class="qa-cast__more"><summary>更多</summary>${castItems(entry.items)}</details>` : '';
+  return entry ? `<details class="qa-cast__more"><summary>更多<span class="qa-spoiler-tag">有劇透</span></summary>${castItems(entry.items)}</details>` : '';
 };
 // Supporting characters, in reading order.
 const castGroupOrder = ['阿Wing 的家人和師門', '組織裏的其他同伴', '其他配角', '主要對手'];
@@ -187,10 +187,11 @@ function introTab(): string {
     </section>
     <section class="section">
       <h2 class="t-h2 qa-h" style="margin:0 0 12px">主要人物</h2>
+      <p class="qa-spoiler">⚠️ 爆雷警告：「更多」和下面的人物資料，寫到不少後來集數的情節。未看完全套的話，可以先跳過。</p>
       <ul class="qa-cast">${cast.map(([n, d]) => `<li><b>${n}</b><p>${d}</p>${castMore(n)}</li>`).join('')}</ul>
       ${castGroups.map(g => `
       <details class="qa-eps">
-        <summary>${g.title}</summary>
+        <summary>${g.title}<span class="qa-spoiler-tag">有劇透</span></summary>
         <ul class="qa-people">${g.people.map(c => `<li><b>${c.name}</b>${castItems(c.items)}</li>`).join('')}</ul>
       </details>`).join('')}
     </section>

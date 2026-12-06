@@ -135,6 +135,10 @@
 .qa-eps { margin-bottom: 8px; border-radius: var(--radius-card); background: var(--ui-bg); overflow: hidden; }
 .qa-eps summary { padding: 12px 14px; font-size: 15px; font-weight: 700; color: var(--ui-text-highlighted); cursor: pointer; }
 
+/* 爆雷警告（介紹頁） */
+.qa-spoiler { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-card); background: #fdecea; color: #8a1c13; font-size: 13px; line-height: 20px; }
+.qa-spoiler-tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; background: #fdecea; color: #8a1c13; font-size: 11px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
+
 /* 出版年表（介紹頁） */
 .qa-timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--theme-accent); }
 .qa-timeline li { position: relative; display: flex; gap: 12px; padding: 6px 0 6px 16px; }
